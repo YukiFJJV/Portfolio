@@ -77,14 +77,18 @@ function stepDiff() {
   git('add', '-A', '--intent-to-add');
   const paths = ['.', ':(exclude)harness/audits', ':(exclude)package-lock.json', ':(exclude)harness/estado.json'];
   return {
-    text: git('diff', 'HEAD', '--unified=3', '--', ...paths),
-    files: git('diff', 'HEAD', '--name-only', '--', ...paths).split('\n').filter(Boolean),
+    text: git('diff', 'HEAD', '--relative', '--unified=3', '--', ...paths),
+    files: git('diff', 'HEAD', '--relative', '--name-only', '--', ...paths).split('\n').filter(Boolean),
   };
 }
 
 // El harness entrega spec, informes y diff en el prompt: el agente no depende de permisos para leerlos.
 const embed = (title, content) => `\n\n--- ${title} ---\n${content.trim()}\n--- fin ${title} ---`;
 const DENIED = /permission denied|acceso[^\n]{0,60}denegado|resolver el acceso|no (pude|puedo) (leer|acceder)|^BLOQUEO:/im;
+
+const designContext = [...new Set(specText.match(/harness\/diseno\/[\w-]+\.html/g) ?? [])]
+  .map((path) => embed(path, readFileSync(path, 'utf8')))
+  .join('');
 
 function runChecks() {
   for (const name of CHECKS) {
@@ -135,8 +139,9 @@ for (let i = 1; i <= MAX; i++) {
   const task =
     `${order} La spec ya está incluida aquí; no vuelvas a abrirla.` +
     embed(spec, specText) +
+    designContext +
     (feedback ? embed(feedback, readFileSync(feedback, 'utf8')) : '');
-  const exec = agent('portfolio-ejecutor', task, ['read', 'write'], process.env.PASO_MODEL_EJECUTOR);
+  const exec = i === 1 && process.env.PASO_AUDITAR === '1' ? { ok: true, out: '' } : agent('portfolio-ejecutor', task, ['read', 'write'], process.env.PASO_MODEL_EJECUTOR);
   if (!exec.ok) block('Copilot CLI (ejecutor) terminó con error', exec.all.slice(-2000));
   if (/^BLOQUEO:/m.test(exec.out)) block('el ejecutor declaró un bloqueo', exec.out);
 
@@ -165,6 +170,7 @@ for (let i = 1; i <= MAX; i++) {
     `Audita el paso ${nn}. La spec y el diff ya están incluidos aquí. ` +
       'Si no puedes leer un archivo que necesitas, responde solo `BLOQUEO: <archivo>`.' +
       embed(spec, specText) +
+      designContext +
       embed('diff', diff.text),
     ['read'],
     process.env.PASO_MODEL_AUDITOR,
