@@ -1,3 +1,5 @@
+export { projects } from './data/projects.data';
+export type { Project, ProjectKind, ProjectStatus } from './model/project';
 export { filterProjects, isProjectFilter } from './model/filterProjects';
 export type { ProjectFilter } from './model/filterProjects';
 export { FeaturedProjectCard } from './ui/FeaturedProjectCard';
