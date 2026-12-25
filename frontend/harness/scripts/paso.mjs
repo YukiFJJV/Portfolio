@@ -67,7 +67,7 @@ function git(...args) {
 
 function agent(name, prompt, tools, model) {
   const args = [`--agent=${name}`, '-s', '--no-ask-user', '--disable-builtin-mcps', '--deny-tool=shell'];
-  args.push(...tools.map((t) => `--allow-tool=${t}`));
+  args.push('--add-dir=.', ...tools.map((t) => `--allow-tool=${t}`));
   if (model) args.push(`--model=${model}`);
   return run(COPILOT, args, prompt);
 }
@@ -81,6 +81,10 @@ function stepDiff() {
     files: git('diff', 'HEAD', '--name-only', '--', ...paths).split('\n').filter(Boolean),
   };
 }
+
+// El harness entrega spec, informes y diff en el prompt: el agente no depende de permisos para leerlos.
+const embed = (title, content) => `\n\n--- ${title} ---\n${content.trim()}\n--- fin ${title} ---`;
+const DENIED = /permission denied|acceso[^\n]{0,60}denegado|resolver el acceso|no (pude|puedo) (leer|acceder)|^BLOQUEO:/im;
 
 function runChecks() {
   for (const name of CHECKS) {
@@ -125,9 +129,13 @@ let previous = '';
 
 for (let i = 1; i <= MAX; i++) {
   console.log(`\n▶ Paso ${nn}, intento ${i}/${MAX}: ejecutor`);
-  const task = feedback
-    ? `Paso ${nn}. Spec: ${spec}. Lee ${feedback} y corrige SOLO esos problemas.`
-    : `Implementa el paso ${nn}. Spec: ${spec}.`;
+  const order = feedback
+    ? `Paso ${nn}: corrige SOLO los problemas del informe incluido.`
+    : `Implementa el paso ${nn}.`;
+  const task =
+    `${order} La spec ya está incluida aquí; no vuelvas a abrirla.` +
+    embed(spec, specText) +
+    (feedback ? embed(feedback, readFileSync(feedback, 'utf8')) : '');
   const exec = agent('portfolio-ejecutor', task, ['read', 'write'], process.env.PASO_MODEL_EJECUTOR);
   if (!exec.ok) block('Copilot CLI (ejecutor) terminó con error', exec.all.slice(-2000));
   if (/^BLOQUEO:/m.test(exec.out)) block('el ejecutor declaró un bloqueo', exec.out);
@@ -154,11 +162,18 @@ for (let i = 1; i <= MAX; i++) {
   writeFileSync(file('diff'), diff.text);
   const audit = agent(
     'portfolio-auditor',
-    `Audita el paso ${nn}. Spec: ${spec}. Diff: ${file('diff')}.`,
+    `Audita el paso ${nn}. La spec y el diff ya están incluidos aquí. ` +
+      'Si no puedes leer un archivo que necesitas, responde solo `BLOQUEO: <archivo>`.' +
+      embed(spec, specText) +
+      embed('diff', diff.text),
     ['read'],
     process.env.PASO_MODEL_AUDITOR,
   );
   if (!audit.ok) block('Copilot CLI (auditor) terminó con error', audit.all.slice(-2000));
+
+  // Una auditoría sin acceso a los archivos no es un veredicto.
+  const preamble = audit.out.split(/^STATUS:/m)[0];
+  if (DENIED.test(preamble)) block('el auditor no pudo leer archivos', audit.out);
 
   const status = audit.out.match(/^STATUS:\s*(APPROVED|CHANGES_REQUIRED)\s*$/m)?.[1] ?? 'CHANGES_REQUIRED';
   writeFileSync(file('audit.md'), `${audit.out.trim()}\n`);
