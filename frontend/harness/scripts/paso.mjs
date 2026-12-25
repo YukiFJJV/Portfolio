@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 
 const MAX = Number(process.env.PASO_MAX) || 3;
 const COPILOT = process.env.COPILOT_BIN || 'copilot';
@@ -69,6 +69,8 @@ function agent(name, prompt, tools, model) {
   const args = [`--agent=${name}`, '-s', '--no-ask-user', '--disable-builtin-mcps', '--deny-tool=shell'];
   args.push('--add-dir=.', ...tools.map((t) => `--allow-tool=${t}`));
   if (model) args.push(`--model=${model}`);
+  // Transcripción para diagnosticar permisos (ignorada por git al ser .log).
+  args.push(`--share=harness/audits/paso-${nn}.${name}.log`);
   return run(COPILOT, args, prompt);
 }
 
@@ -90,6 +92,28 @@ const designContext = [...new Set(specText.match(/harness\/diseno\/[\w-]+\.html/
   .map((path) => embed(path, readFileSync(path, 'utf8')))
   .join('');
 
+const isFile = (path) => existsSync(path) && statSync(path).isFile();
+
+function localImports(path) {
+  if (!/^src\/.+\.tsx?$/.test(path)) return [];
+  const found = readFileSync(path, 'utf8').matchAll(/(?:from\s+|import\s*\(\s*|import\s+)['"]((?:\.|@\/)[^'"]+)['"]/g);
+  return [...found].flatMap(([, spec]) => {
+    const base = spec.startsWith('@/') ? `src/${spec.slice(2)}` : join(dirname(path), spec).replaceAll('\\', '/');
+    const match = ['', '.ts', '.tsx', '/index.ts'].map((ext) => base + ext).find(isFile);
+    return match ? [match] : [];
+  });
+}
+
+// Lo que el auditor necesita y no está completo en el diff (los archivos nuevos ya lo están).
+function auditContext(changed) {
+  const added = new Set(git('diff', 'HEAD', '--relative', '--name-only', '--diff-filter=A').split('\n'));
+  const wanted = new Set(['package.json', ...changed, ...changed.filter(isFile).flatMap(localImports)]);
+  return [...wanted]
+    .filter((path) => !added.has(path) && isFile(path))
+    .map((path) => embed(path, readFileSync(path, 'utf8')))
+    .join('');
+}
+
 function runChecks() {
   for (const name of CHECKS) {
     const r = run('npm', ['run', '--silent', name]);
@@ -104,7 +128,7 @@ function block(reason, detail) {
     file('bloqueo.md'),
     `# Paso ${nn} bloqueado\n\nMotivo: ${reason}\n\n${detail}\n\n## Cómo seguir\n` +
       `1. Corrige la causa. Si editas la spec o configuración, haz commit solo de esos archivos.\n2. Vuelve a ejecutar: npm run paso -- ${nn}\n` +
-      `Para descartar los cambios: git restore . && git clean -fd src\n`,
+      `No descartes los cambios: PASO_AUDITAR=1 reaudita sin volver a programar.\n`,
   );
   die(`✗ Paso ${nn} bloqueado: ${reason}. Revisa ${file('bloqueo.md')}`);
 }
@@ -167,8 +191,10 @@ for (let i = 1; i <= MAX; i++) {
   writeFileSync(file('diff'), diff.text);
   const audit = agent(
     'portfolio-auditor',
-    `Audita el paso ${nn}. La spec y el diff ya están incluidos aquí. ` +
-      'Si no puedes leer un archivo que necesitas, responde solo `BLOQUEO: <archivo>`.' +
+    `Audita el paso ${nn}. NO uses herramientas: todo lo necesario está incluido aquí. ` +
+      'Los checks ya pasaron. No respondas BLOQUEO; lo que no puedas verificar con este contenido ' +
+      'anótalo al final como "No verificado: ..." y no lo cuentes como hallazgo.' +
+      auditContext(diff.files) +
       embed(spec, specText) +
       designContext +
       embed('diff', diff.text),
