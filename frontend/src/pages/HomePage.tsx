@@ -1,4 +1,5 @@
 import { AboutCard, FocusCard, HeroCard, VisualCard } from '@/features/profile';
+import { FeaturedProjectCard } from '@/features/projects';
 import { SkillsSection, StackCard } from '@/features/skills';
 
 export function HomePage() {
@@ -7,6 +8,7 @@ export function HomePage() {
       <HeroCard />
       <VisualCard />
       <FocusCard />
+      <FeaturedProjectCard />
       <AboutCard />
       <StackCard />
       <SkillsSection />
