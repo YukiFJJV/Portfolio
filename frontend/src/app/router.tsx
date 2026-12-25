@@ -1,6 +1,6 @@
 import { createBrowserRouter } from 'react-router';
 import { Layout } from './Layout';
-import { HomePage } from '@/features/profile';
+import { HomePage } from '@/pages/HomePage';
 import { NotFoundPage } from '@/features/not-found';
 import { ProjectDetailPage, ProjectsPage } from '@/features/projects';
 import { TitleCategoryPage, TitlesPage } from '@/features/titles';
