@@ -1,26 +1,26 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 @theme {
-  --color-canvas-deep: #09090B;
+  --color-canvas-deep: #09090b;
   --color-card-dark: #131317;
-  --color-card-border: #23232A;
-  --color-violet-start: #6D28D9;
-  --color-violet-end: #4F46E5;
-  --color-amber-start: #EA580C;
-  --color-amber-end: #F59E0B;
-  --color-gold-backdrop: #FACC15;
-  --color-dark-primary: #C5C0FF;
-  --color-dark-primary-container: #5B4CE6;
-  --color-dark-on-primary-container: #E5E0FF;
-  --color-dark-on-background: #F4F4F5;
-  --color-dark-surface-dim: #0E0E11;
-  --color-dark-surface-bright: #27272E;
-  --color-dark-surface-container: #1B1B21;
+  --color-card-border: #23232a;
+  --color-violet-start: #6d28d9;
+  --color-violet-end: #4f46e5;
+  --color-amber-start: #ea580c;
+  --color-amber-end: #f59e0b;
+  --color-gold-backdrop: #facc15;
+  --color-dark-primary: #c5c0ff;
+  --color-dark-primary-container: #5b4ce6;
+  --color-dark-on-primary-container: #e5e0ff;
+  --color-dark-on-background: #f4f4f5;
+  --color-dark-surface-dim: #0e0e11;
+  --color-dark-surface-bright: #27272e;
+  --color-dark-surface-container: #1b1b21;
   --color-dark-surface-container-low: #131317;
-  --color-dark-surface-container-high: #23232A;
-  --color-dark-surface-container-highest: #2E2E37;
-  --color-dark-on-surface: #F4F4F5;
-  --color-dark-on-surface-variant: #A1A1AA;
+  --color-dark-surface-container-high: #23232a;
+  --color-dark-surface-container-highest: #2e2e37;
+  --color-dark-on-surface: #f4f4f5;
+  --color-dark-on-surface-variant: #a1a1aa;
   --radius-sm: 8px;
   --radius-md: 16px;
   --radius-lg: 20px;
@@ -32,8 +32,8 @@
   --spacing-gutter-xl: 28px;
   --spacing-card-pad: 32px;
   --spacing-section: 40px;
-  --font-display: "Red Hat Display", sans-serif;
-  --font-body: "Commissioner", sans-serif;
+  --font-display: 'Red Hat Display', sans-serif;
+  --font-body: 'Commissioner', sans-serif;
   --text-display-lg: 44px;
   --text-display-lg--line-height: 50px;
   --text-display-lg--letter-spacing: -0.02em;
@@ -73,15 +73,16 @@
 }
 
 @layer base {
-  :root { color-scheme: dark; }
-  :focus-visible { outline: 2px solid var(--color-dark-primary); outline-offset: 3px; }
-  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
-      scroll-behavior: auto !important;
-      transition-duration: 0.01ms !important;
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
+  :root {
+    color-scheme: dark;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-dark-primary);
+    outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
     }
   }
 }

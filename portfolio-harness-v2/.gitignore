@@ -1,8 +1,0 @@
-node_modules/
-dist/
-.env
-.env.*
-*.pem
-*.key
-harness/audits/*.diff
-harness/audits/*.log

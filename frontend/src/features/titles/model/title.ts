@@ -2,6 +2,7 @@ export interface Certificate {
   readonly id: string;
   readonly provider: string;
   readonly title: string;
+  readonly completedOn?: string;
   readonly url?: string;
 }
 

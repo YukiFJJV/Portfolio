@@ -1,6 +1,3 @@
-import { RouterProvider } from 'react-router/dom';
-import { router } from './router';
-
 export function App() {
-  return <RouterProvider router={router} />;
+  return <main className="p-card-pad font-display text-headline-md">YukiDev</main>;
 }

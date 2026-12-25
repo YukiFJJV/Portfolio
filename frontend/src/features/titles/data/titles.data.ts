@@ -1,13 +1,18 @@
 import type { TitleCategory } from '../model/title';
 
-// EDITA: reemplaza los nombres de curso y agrega `url` con el enlace de cada certificado.
+// Completa título exacto, fecha (AAAA-MM) y url de verificación.
+// Para otro emisor (p. ej. Udemy) agrega un objeto al arreglo.
 export const titleCategories: readonly TitleCategory[] = [
   {
     id: 'dotnet',
     name: '.NET',
     certificates: [
-      { id: 'metalcode', provider: 'MetalCode', title: 'Nombre del curso (pendiente)' },
-      { id: 'udemy', provider: 'Udemy', title: 'Nombre del curso (pendiente)' },
+      {
+        id: 'metalcode',
+        provider: 'MetalCode',
+        title: 'PENDIENTE: título exacto',
+        completedOn: 'PENDIENTE',
+      },
     ],
   },
 ];

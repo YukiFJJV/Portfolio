@@ -1,5 +1,5 @@
 export type ProjectStatus = 'completed' | 'in-progress' | 'planned';
-export type ProjectKind = 'personal' | 'academic' | 'organization';
+export type ProjectKind = 'personal' | 'academic' | 'collaborative';
 
 export interface Project {
   readonly id: string;
@@ -12,5 +12,7 @@ export interface Project {
   readonly demoUrl?: string;
   readonly repoUrl?: string;
   readonly caseStudy?: 'soon';
-  readonly featured?: true;
+  /** Menor número = más destacado. Sin valor = no destacado. */
+  readonly priority?: number;
+  readonly image?: 'psylink';
 }
