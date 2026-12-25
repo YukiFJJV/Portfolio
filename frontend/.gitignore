@@ -1,0 +1,4 @@
+node_modules/
+dist/
+harness/audits/*.diff
+harness/audits/*.log
