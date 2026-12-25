@@ -2,7 +2,7 @@
 Completa la evidencia o quita la habilidad aquí y en `src/features/skills/data/skills.data.ts`.
 Cuando lo apruebes, cambia la línea de abajo a `Aprobado: sí`.
 
-Aprobado: no
+Aprobado: sí
 
 | Habilidad | Área | Nivel | Evidencia |
 |---|---|---|---|

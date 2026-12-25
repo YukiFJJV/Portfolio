@@ -1,4 +1,5 @@
 import { AboutCard, FocusCard, HeroCard, VisualCard } from '@/features/profile';
+import { SkillsSection, StackCard } from '@/features/skills';
 
 export function HomePage() {
   return (
@@ -7,6 +8,8 @@ export function HomePage() {
       <VisualCard />
       <FocusCard />
       <AboutCard />
+      <StackCard />
+      <SkillsSection />
     </div>
   );
 }
